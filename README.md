@@ -1,6 +1,6 @@
 # miataru-server
 
-**Version 3.0.0** - Node.js 26, updated dependencies, and authenticated Redis support
+**Version 3.0.1** blocks initial DeviceKey enrollment for shared web client and demo IDs.
 
 This is the source code of a Miataru server side implementation. You can get more information [here](http://www.miataru.com).
 
@@ -421,7 +421,7 @@ This section fills in the operational details that are easy to miss when only lo
 - Request wrapper: `MiataruSetDeviceKey`
 - Required fields: `DeviceID`, `NewDeviceKey`
 - Optional field: `CurrentDeviceKey`
-- First-time setup works without `CurrentDeviceKey`
+- First-time setup works without `CurrentDeviceKey` for IDs outside the [DeviceKey enrollment blocklist](docs/API_1.1_SECURITY.md#first-time-devicekey-setup-blocklist). Listed IDs receive `403 Forbidden` on first-time setup.
 - Rotating an existing key requires the correct `CurrentDeviceKey`
 
 #### Example
@@ -954,7 +954,11 @@ Changelog policy:
 - Add ongoing work under `## [Unreleased]` and move it into a versioned section when `package.json` is bumped.
 - Keep changelog entries in English.
 
-### Version 3.0.0 (Latest) - 2026-10-22
+### Version 3.0.1 (Latest) - 2026-12-12
+
+Adds a [DeviceKey enrollment blocklist](docs/API_1.1_SECURITY.md#first-time-devicekey-setup-blocklist) for reserved IDs. See the [full changelog](CHANGELOG.md).
+
+### Version 3.0.0 - 2026-10-22
 
 Node.js 26 baseline, current dependencies including Express 5 and Redis client 6, Redis credentials support, and password-protected Statistics UI cache. The protocol remains API 1.1. See the [release notes](docs/RELEASE_NOTES_V3.md) and [full changelog](CHANGELOG.md).
 

@@ -130,6 +130,18 @@ Use the `/v1/setDeviceKey` endpoint to set or change a device key:
 }
 ```
 
+#### First-time DeviceKey setup blocklist
+
+The server setting `deviceKeyEnrollmentBlockedIds` in `config/default.js` lists the device IDs that receive `403 Forbidden` when they try to set a DeviceKey for the first time. The rule applies to `/v1/setDeviceKey` and `/setDeviceKey` independently of `strictDeviceKeyCheck`. IDs are matched exactly, including case.
+
+The default list contains the shared web client IDs and the public demo device ID.
+
+- `webclient`
+- `WEBCLIENT`
+- `BF0160F5-4138-402C-A5F0-DEB1AA1F4216`
+
+To add IDs in a deployment configuration, include the three default entries followed by the additional IDs. Existing keys on listed IDs still require the correct `CurrentDeviceKey` for rotation. A keyless listed ID can still be used as a requester under the target device's usual access rules.
+
 ### Using DeviceKey in UpdateLocation
 
 When a DeviceKey is set for a device, it must be included in each `MiataruLocation` element:

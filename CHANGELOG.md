@@ -4,6 +4,11 @@ This changelog is based on Git history and the version numbers defined in `packa
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-12
+
+### Fixed
+- Block initial DeviceKey enrollment for reserved demo and web client IDs. Thanks to [kta1kri](https://github.com/kta1kri) for the report.
+
 ### Documentation
 - Align the README and tool setup instructions with server 3.0.0; add release notes and a migration guide covering Node.js 26, Redis credentials, and RDB/AOF restoration.
 

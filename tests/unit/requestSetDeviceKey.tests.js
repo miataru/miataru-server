@@ -36,6 +36,14 @@ describe('RequestSetDeviceKey', function() {
             }).to.throw(errors.BadRequestError, 'DeviceID must not contain ":"');
         });
 
+        it('should reject non-string DeviceID values', function() {
+            [123, {}, []].forEach(function(deviceId) {
+                expect(function() {
+                    new RequestSetDeviceKey({ DeviceID: deviceId, NewDeviceKey: 'test-key-123' });
+                }).to.throw(errors.BadRequestError, 'DeviceID must be a string');
+            });
+        });
+
         it('should throw BadRequestError when CurrentDeviceKey is not a string', function() {
             expect(function() {
                 new RequestSetDeviceKey({

@@ -1,10 +1,12 @@
 var expect = require('chai').expect;
 var request = require('supertest');
+var promisify = require('node:util').promisify;
 var app = require('../../server');
 var calls = require('../testFiles/calls');
 var db = require('../../lib/db');
 var kb = require('../../lib/utils/keyBuilder');
 var deviceKeyUtils = require('../../lib/utils/deviceKey');
+var configuration = require('../../lib/configuration');
 
 describe('DeviceKey Integration Tests', function() {
     var TEST_DEVICE = 'test-device-key-' + Date.now();
@@ -129,6 +131,68 @@ describe('DeviceKey Integration Tests', function() {
                     expect(res.body.error).to.include('DeviceID must not contain ":"');
                 })
                 .end(done);
+        });
+    });
+
+    describe('DeviceKey enrollment blocklist', function() {
+        var blockedIds = ['webclient', 'WEBCLIENT', 'BF0160F5-4138-402C-A5F0-DEB1AA1F4216'];
+        var getDeviceKey = promisify(deviceKeyUtils.getDeviceKey);
+        var setDeviceKey = promisify(deviceKeyUtils.setDeviceKey);
+
+        ['/v1/setDeviceKey', '/setDeviceKey'].forEach(function(route) {
+            blockedIds.forEach(function(deviceId) {
+                it('should reject initial setup on ' + route + ' for ' + deviceId, async function() {
+                    await request(app)
+                        .post(route)
+                        .send({ MiataruSetDeviceKey: { DeviceID: deviceId, NewDeviceKey: TEST_DEVICE_KEY } })
+                        .expect(403)
+                        .expect(function(res) {
+                            expect(res.body.error).to.include('Initial DeviceKey setup is blocked');
+                        });
+
+                    expect(await getDeviceKey(deviceId)).to.be.null;
+                });
+            });
+        });
+
+        it('should require the current key to rotate an existing key on a listed ID', async function() {
+            var originalBlocklist = configuration.deviceKeyEnrollmentBlockedIds;
+            configuration.deviceKeyEnrollmentBlockedIds = originalBlocklist.concat(TEST_DEVICE);
+            try {
+                await setDeviceKey(TEST_DEVICE, TEST_DEVICE_KEY);
+                var changeKey = { DeviceID: TEST_DEVICE, CurrentDeviceKey: 'wrong-key', NewDeviceKey: 'replacement-key' };
+
+                await request(app).post('/v1/setDeviceKey').send({ MiataruSetDeviceKey: changeKey }).expect(403);
+                expect(await getDeviceKey(TEST_DEVICE)).to.equal(TEST_DEVICE_KEY);
+
+                changeKey.CurrentDeviceKey = TEST_DEVICE_KEY;
+                await request(app).post('/v1/setDeviceKey').send({ MiataruSetDeviceKey: changeKey }).expect(200);
+                expect(await getDeviceKey(TEST_DEVICE)).to.equal(changeKey.NewDeviceKey);
+            } finally {
+                configuration.deviceKeyEnrollmentBlockedIds = originalBlocklist;
+            }
+        });
+
+        it('should accept location and history requests from listed IDs without keys', async function() {
+            var targetDeviceId = TEST_DEVICE + '-blocklist-read-target';
+            await request(app)
+                .post('/v1/UpdateLocation')
+                .send(calls.locationUpdateCall({ locations: calls.location({ device: targetDeviceId }) }))
+                .expect(200);
+
+            for (var deviceId of blockedIds) {
+                var location = await request(app)
+                    .post('/v1/GetLocation')
+                    .send(calls.getLocationCall(targetDeviceId, deviceId))
+                    .expect(200);
+                expect(location.body.MiataruLocation[0]).to.have.property('Device', targetDeviceId);
+
+                var history = await request(app)
+                    .post('/v1/GetLocationHistory')
+                    .send(calls.getLocationHistoryCall(targetDeviceId, '25', deviceId))
+                    .expect(200);
+                expect(history.body.MiataruLocation[0]).to.have.property('Device', targetDeviceId);
+            }
         });
     });
 

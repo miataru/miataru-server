@@ -43,6 +43,13 @@ module.exports = {
     // enforce RequestMiataruDeviceKey validation for GetLocation read requests when the requesting device has a DeviceKey configured
     strictDeviceKeyCheck: true,
 
+    // Block initial DeviceKey setup for shared web client IDs and the public demo device.
+    deviceKeyEnrollmentBlockedIds: [
+        'webclient',
+        'WEBCLIENT',
+        'BF0160F5-4138-402C-A5F0-DEB1AA1F4216'
+    ],
+
     //namespacing for redis keys
     redisMiataruNamespace: "miad",
 
