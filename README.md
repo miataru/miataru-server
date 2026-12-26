@@ -1,6 +1,6 @@
 # miataru-server
 
-**Version 3.0.1** blocks initial DeviceKey enrollment for shared web client and demo IDs.
+**Version 3.1.0** updates security-sensitive dependencies in the server, Statistics UI, and WebSocket-to-MQTT bridge.
 
 This is the source code of a Miataru server side implementation. You can get more information [here](http://www.miataru.com).
 
@@ -954,7 +954,11 @@ Changelog policy:
 - Add ongoing work under `## [Unreleased]` and move it into a versioned section when `package.json` is bumped.
 - Keep changelog entries in English.
 
-### Version 3.0.1 (Latest) - 2026-12-12
+### Version 3.1.0 (Latest) - 2026-12-26
+
+Updates `ws`, `glob`, `minimatch`, and `serialize-javascript` to address security advisories. See the [full changelog](CHANGELOG.md).
+
+### Version 3.0.1 - 2026-12-12
 
 Adds a [DeviceKey enrollment blocklist](docs/API_1.1_SECURITY.md#first-time-devicekey-setup-blocklist) for reserved IDs. See the [full changelog](CHANGELOG.md).
 
