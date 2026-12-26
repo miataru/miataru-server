@@ -4,6 +4,9 @@ This changelog is based on Git history and the version numbers defined in `packa
 
 ## [Unreleased]
 
+### Security
+- Update `ws` in the server, Statistics UI, and WebSocket-to-MQTT bridge to fix a WebSocket memory exhaustion vulnerability (CVE-2026-140009).
+
 ## [3.0.1] - 2026-12-12
 
 ### Fixed
